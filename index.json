@@ -28,7 +28,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/GitHubChuan/dsh-confirmation-chime.git",
-            "commit": "57cb04a8a2c880f04ca655cbc5c14332098e8d2c"
+            "commit": "e099de0917ae7adb634d825113074445c7ae1cba"
           },
           "engines": {
             "dsh": "^0.3.0-rc.4"
