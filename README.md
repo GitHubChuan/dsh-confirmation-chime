@@ -1,0 +1,41 @@
+# 确认提示音 · dsh-confirmation-chime
+
+当 DSH 出现**审批**、**提问**或**方案确认**卡片并等待你作答时，播放一段短促的两音提示音。
+
+> English: plays a short two-note chime whenever a new approval, question, or plan-review card waits for your answer. Adds a **Play sample** button under **Settings → General → Notifications → Confirmation chime**. Disable the plugin in **Plugins** to silence it. Tested on DSH `0.3.0-rc.4`.
+
+## 安装
+
+```sh
+dsh plugin --profile <你的 profile 名> add dsh-confirmation-chime
+```
+
+也可以在 DSH 的 **插件 → 发现 → 添加索引源** 中粘贴下面的索引 URL，然后从发现页安装：
+
+```
+https://raw.githubusercontent.com/GitHubChuan/dsh-confirmation-chime/main/index.json
+```
+
+## 使用
+
+- 安装并启用后自动生效；当新的待确认卡片出现时响一次（同一批多个请求只响一次）。
+- 在 **设置 → 通用设置 → 通知** 中找到 **确认提示音**，点 **试听** 可以立即听一次；提示音播放成功或失败时，按钮旁的无障碍状态文本会读报「已播放提示音」或「无法播放提示音」。
+- 不想听时，到 **插件** 页停用“确认提示音”即可。
+- 它只读取“是否有待确认请求”的状态，不读取会话正文，不代你作答，也不联网。
+
+## 行为与限制
+
+- 声音由 Web Audio 现场合成（880 Hz 与 1174.66 Hz 两个正弦音），没有音频文件。
+- 插件激活时已经存在的待确认卡片不会补响；只提示激活后新出现的卡片。
+- 如果页面的自动播放策略仍阻止发声，在页面里点一下或按一次键即可解锁；页面上的“试听”按钮本身也是一次用户手势。
+- 兼容版本：DSH 0.3.0-rc.4。
+
+## 文件
+
+- `client.js`：监听 `ctx.uiSession.pendingInteractions`，播放提示音，并注册通知设置里的试听行。
+- `index.js`：Host 半侧空入口（本插件只有浏览器端逻辑）。
+- `cordis.patch.yml`：插入 `approval-chime` 插件行。
+- `locale/*.json`、`icon.svg`：插件页的标题、描述与图标。
+- `LICENSE`：MIT 许可证。
+
+源码仓库：<https://github.com/GitHubChuan/dsh-confirmation-chime>

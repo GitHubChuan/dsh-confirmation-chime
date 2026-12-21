@@ -1,0 +1,58 @@
+{
+  "name": "dsh-confirmation-chime",
+  "version": "1.0.0",
+  "description": "Chimes when an approval, question, or plan review waits for your answer.",
+  "license": "MIT",
+  "author": {
+    "name": "GitHubChuan",
+    "url": "https://github.com/GitHubChuan"
+  },
+  "homepage": "https://github.com/GitHubChuan/dsh-confirmation-chime#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GitHubChuan/dsh-confirmation-chime"
+  },
+  "bugs": {
+    "url": "https://github.com/GitHubChuan/dsh-confirmation-chime/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "dsh",
+    "notification",
+    "chime",
+    "approval",
+    "confirmation"
+  ],
+  "type": "module",
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.svg",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-session"
+      ]
+    }
+  }
+}
