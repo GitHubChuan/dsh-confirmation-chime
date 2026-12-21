@@ -7,7 +7,7 @@
 ## 安装
 
 ```sh
-dsh plugin --profile <你的 profile 名> add dsh-confirmation-chime
+dsh plugin --profile <你的 profile 名> add github:GitHubChuan/dsh-confirmation-chime
 ```
 
 也可以在 DSH 的 **插件 → 发现 → 添加索引源** 中粘贴下面的索引 URL，然后从发现页安装：
