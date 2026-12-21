@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "title": {
+    "zh": "GitHubChuan 的 DSH 插件",
+    "en": "GitHubChuan DSH plugins"
+  },
+  "plugins": [
+    {
+      "name": "dsh-confirmation-chime",
+      "title": {
+        "zh": "确认提示音",
+        "en": "Confirmation chime"
+      },
+      "description": {
+        "zh": "审批、提问或方案确认卡片出现时播放一段短促的两音提示音；可在“设置 → 通用设置 → 通知”里试听。",
+        "en": "Plays a short two-note chime when an approval, question, or plan review card waits for your answer. Play a sample from Settings → General → Notifications."
+      },
+      "icon": "icon.svg",
+      "author": "GitHubChuan",
+      "homepage": "https://github.com/GitHubChuan/dsh-confirmation-chime#readme",
+      "repository": {
+        "url": "https://github.com/GitHubChuan/dsh-confirmation-chime"
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1797854743,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/GitHubChuan/dsh-confirmation-chime.git",
+            "commit": "57cb04a8a2c880f04ca655cbc5c14332098e8d2c"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        }
+      ]
+    }
+  ]
+}
