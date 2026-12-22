@@ -12,8 +12,8 @@
         "en": "Confirmation chime"
       },
       "description": {
-        "zh": "审批、提问或方案确认卡片出现时播放一段短促的两音提示音；可在“设置 → 通用设置 → 通知”里试听。",
-        "en": "Plays a short two-note chime when an approval, question, or plan review card waits for your answer. Play a sample from Settings → General → Notifications."
+        "zh": "审批、提问或方案确认卡片出现时，或助手回复结束、轮到你时，播放一段短促的两音提示音；可在“设置 → 通用设置 → 通知”里试听。",
+        "en": "Plays a short two-note chime when an approval, question, or plan review card waits for your answer, or when a reply ends and it is your turn. Play a sample from Settings → General → Notifications."
       },
       "icon": "icon.svg",
       "author": "GitHubChuan",
@@ -29,6 +29,18 @@
             "type": "git",
             "url": "https://github.com/GitHubChuan/dsh-confirmation-chime.git",
             "commit": "e099de0917ae7adb634d825113074445c7ae1cba"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        },
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1797946469,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/GitHubChuan/dsh-confirmation-chime.git",
+            "commit": "316f6ecfc4feef6bc6644e3643bfb992fa5c4a96"
           },
           "engines": {
             "dsh": "^0.3.0-rc.4"
