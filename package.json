@@ -1,7 +1,7 @@
 {
   "name": "dsh-confirmation-chime",
-  "version": "1.0.0",
-  "description": "Chimes when an approval, question, or plan review waits for your answer.",
+  "version": "1.1.0",
+  "description": "Chimes when an approval, question, or plan review waits for your answer, or when a reply ends and it is your turn.",
   "license": "MIT",
   "author": {
     "name": "GitHubChuan",
@@ -51,7 +51,8 @@
       "platform": "web",
       "immediately": true,
       "inject": [
-        "@deepseek-ai/dsh-client-ui-session"
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-session-status"
       ]
     }
   }

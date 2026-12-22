@@ -65,7 +65,7 @@ function createAudioMock() {
   return AudioContextMock
 }
 
-function createHarness(initial = []) {
+function createHarness(initial = [], initialStatus = []) {
   let definition
   const windowListeners = new Map()
   const window = {
@@ -114,6 +114,20 @@ function createHarness(initial = []) {
     for (const listener of [...pendingListeners]) listener()
   }
 
+  let statusSnapshot = new Map(initialStatus.map(([sessionId, status]) => [sessionId, status]))
+  const statusListeners = new Set()
+  const sessionStatus = {
+    getSnapshot: () => statusSnapshot,
+    subscribe: (listener) => {
+      statusListeners.add(listener)
+      return () => { statusListeners.delete(listener) }
+    },
+  }
+  const setStatus = (items) => {
+    statusSnapshot = new Map(items)
+    for (const listener of [...statusListeners]) listener()
+  }
+
   const cleanups = []
   const effects = []
   const localeRegistrations = []
@@ -142,7 +156,7 @@ function createHarness(initial = []) {
         return () => {}
       },
     },
-    uiSession: { pendingInteractions },
+    uiSession: { pendingInteractions, sessionStatus },
   }
 
   plugin.apply(ctx)
@@ -159,6 +173,8 @@ function createHarness(initial = []) {
     AudioContextMock,
     pendingListeners,
     setPending,
+    statusListeners,
+    setStatus,
     cleanups,
     effects,
     localeRegistrations,
@@ -176,7 +192,10 @@ test('manifest and metadata are complete', () => {
   assert.equal(manifest.exports['./client'], './client.js')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.platform, 'web')
-  assert.deepEqual(manifest.dsh.client.inject, ['@deepseek-ai/dsh-client-ui-session'])
+  assert.deepEqual(manifest.dsh.client.inject, [
+    '@deepseek-ai/dsh-client-ui-session',
+    '@deepseek-ai/dsh-client-ui-session-status',
+  ])
   for (const locale of ['en', 'zh']) {
     const messages = JSON.parse(readFileSync(`${root}locale/${locale}.json`, 'utf8'))
     assert.ok(messages.meta.title.length > 0)
@@ -189,7 +208,7 @@ test('manifest and metadata are complete', () => {
 test('registers a localized settings row with a sample button', () => {
   const harness = createHarness()
   assert.equal(harness.definition.id, 'dsh-confirmation-chime')
-  assert.deepEqual([...harness.plugin.inject], ['uiSession', 'slots', 'locale'])
+  assert.deepEqual([...harness.plugin.inject], ['uiSession', 'slots', 'locale', 'uiSession.sessionStatus'])
   assert.equal(harness.localeRegistrations.length, 1)
   assert.equal(harness.localeRegistrations[0][0], 'approvalChime')
   assert.deepEqual(Object.keys(harness.localeRegistrations[0][1]), ['zh', 'en'])
@@ -242,6 +261,55 @@ test('a snapshot that already had pending work at activation is only a baseline'
   assert.equal(harness.AudioContextMock.instances[0].oscillators.length, 2)
 })
 
+test('a turn that goes from running to idle plays one chime', async () => {
+  const harness = createHarness()
+  harness.setStatus([['s1', { running: true }]])
+  await flush()
+  assert.equal(harness.AudioContextMock.instances.length, 0, 'starting a turn is not a chime')
+
+  harness.setStatus([['s1', { running: false }]])
+  await flush()
+  assert.equal(harness.AudioContextMock.instances.length, 1)
+  const audio = harness.AudioContextMock.instances[0]
+  assert.equal(audio.oscillators.length, 2)
+
+  harness.setStatus([['s1', { running: false }]])
+  await flush()
+  assert.equal(audio.oscillators.length, 2, 'an unchanged status does not chime again')
+
+  harness.setStatus([['s1', { running: true }]])
+  await flush()
+  assert.equal(audio.oscillators.length, 2)
+  harness.setStatus([['s1', { running: false }]])
+  await flush()
+  assert.equal(audio.oscillators.length, 4, 'the next finished turn chimes again')
+})
+
+test('a pending card is not double-chimed when the turn also goes idle', async () => {
+  const harness = createHarness()
+  harness.setStatus([['s1', { running: true }]])
+  await flush()
+
+  const pending = { key: 'question:s1:call-1', kind: 'question', sessionId: 's1' }
+  harness.setPending([pending])
+  await flush()
+  const audio = harness.AudioContextMock.instances[0]
+  assert.equal(audio.oscillators.length, 2)
+
+  harness.setStatus([['s1', { running: false, pendingInteraction: pending }]])
+  await flush()
+  assert.equal(audio.oscillators.length, 2, 'the pending card already alerted for this state')
+})
+
+test('status that predates activation is only a baseline', async () => {
+  const harness = createHarness([], [['s1', { running: false }]])
+  await flush()
+  assert.equal(harness.AudioContextMock.instances.length, 0)
+  harness.setStatus([['s1', { running: false }]])
+  await flush()
+  assert.equal(harness.AudioContextMock.instances.length, 0)
+})
+
 test('the settings row shows localized copy and its sample button plays the chime', async () => {
   const harness = createHarness()
   const [namespace, dictionaries] = harness.localeRegistrations[0]
@@ -290,6 +358,7 @@ test('gestures warm the AudioContext and teardown releases listeners and audio',
   for (const cleanup of [...harness.cleanups].reverse()) cleanup()
   assert.equal(harness.windowListeners.size, 0)
   assert.equal(harness.pendingListeners.size, 0)
+  assert.equal(harness.statusListeners.size, 0)
   assert.equal(harness.AudioContextMock.instances[0].state, 'closed')
 
   harness.setPending([{ key: 'approval:2', kind: 'approval', sessionId: 's1' }])

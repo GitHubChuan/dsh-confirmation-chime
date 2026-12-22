@@ -1,6 +1,7 @@
 /**
  * Approval chime: a Client-only plugin that plays a short two-note chime when a
- * new pending interaction (approval, question, or plan review) appears.
+ * new pending interaction (approval, question, or plan review) appears, or
+ * when the assistant finishes a turn and it is the user's turn to respond.
  */
 window.__ModuleLoader__.load({
   id: 'dsh-confirmation-chime',
@@ -14,7 +15,7 @@ window.__ModuleLoader__.load({
     const messages = {
       zh: {
         title: '确认提示音',
-        description: '审批、提问或方案确认卡片出现时，播放两音提示音。',
+        description: '审批、提问或方案确认卡片出现时，或助手回复结束、轮到你时，播放两音提示音。',
         preview: '试听',
         previewLabel: '试听确认提示音',
         played: '已播放提示音',
@@ -22,7 +23,7 @@ window.__ModuleLoader__.load({
       },
       en: {
         title: 'Confirmation chime',
-        description: 'Plays a two-note chime when an approval, question, or plan review card appears.',
+        description: 'Plays a two-note chime when an approval, question, or plan review card appears, or when a reply ends and it is your turn.',
         preview: 'Play sample',
         previewLabel: 'Play a sample of the confirmation chime',
         played: 'Sample chime played',
@@ -156,7 +157,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['uiSession', 'slots', 'locale'],
+      inject: ['uiSession', 'slots', 'locale', 'uiSession.sessionStatus'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, messages), 'approval-chime: dictionaries')
 
@@ -214,6 +215,33 @@ window.__ModuleLoader__.load({
             }
           }
         }, 'approval-chime: pending interactions')
+
+        ctx.effect(() => {
+          /** Running state from the previous snapshot; `null` marks the baseline read. */
+          let previousRunning = null
+          const onStatusChange = () => {
+            const statuses = ctx.uiSession.sessionStatus.getSnapshot()
+            if (previousRunning !== null) {
+              let ended = false
+              for (const [sessionId, status] of statuses) {
+                if (previousRunning.get(sessionId) === true
+                  && status.running === false
+                  && status.pendingInteraction === undefined) {
+                  ended = true
+                  break
+                }
+              }
+              if (ended) void playChime()
+            }
+            previousRunning = new Map()
+            for (const [sessionId, status] of statuses) {
+              previousRunning.set(sessionId, status.running)
+            }
+          }
+          const unsubscribe = ctx.uiSession.sessionStatus.subscribe(onStatusChange)
+          onStatusChange()
+          return unsubscribe
+        }, 'approval-chime: turn end')
       },
     }
   },

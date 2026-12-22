@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Confirmation chime",
-    "description": "Plays a short two-note chime when an approval, question, or plan review card appears. Use Play sample in Settings → General → Notifications to hear it. Disable this plugin to silence it."
+    "description": "Plays a short two-note chime when an approval, question, or plan review card appears, or when a reply ends and it is your turn. Use Play sample in Settings → General → Notifications to hear it. Disable this plugin to silence it."
   }
 }
