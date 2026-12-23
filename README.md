@@ -7,10 +7,18 @@
 ## 安装
 
 ```sh
-dsh plugin --profile <你的 profile 名> add github:GitHubChuan/dsh-confirmation-chime
+dsh plugin --profile <你的 profile 名> add dsh-confirmation-chime
 ```
 
-也可以在 DSH 的 **插件 → 发现 → 添加索引源** 中粘贴下面的索引 URL，然后从发现页安装：
+刚发布 24 小时内，pnpm 可能解析不到最新版本，可以写明确版本号：
+
+```sh
+dsh plugin --profile <你的 profile 名> add dsh-confirmation-chime@1.1.0
+```
+
+包页面：<https://www.npmjs.com/package/dsh-confirmation-chime>
+
+也可以从 GitHub 安装，或在 DSH 的 **插件 → 发现 → 添加索引源** 中粘贴下面的索引 URL：
 
 ```
 https://raw.githubusercontent.com/GitHubChuan/dsh-confirmation-chime/main/index.json
